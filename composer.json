@@ -1,0 +1,29 @@
+{
+    "name": "pilotcms/events",
+    "description": "Windfall Events calendar management for Pilot CMS.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4.1",
+        "pilotcms/core": "^0.2.12",
+        "livewire/livewire": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Pilot\\Events\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Pilot\\Events\\EventsServiceProvider"
+            ]
+        }
+    },
+    "$schema": "https://getcomposer.org/schema.json",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts": {
+        "test": "@php tests/check.php"
+    }
+}
