@@ -43,6 +43,7 @@
                             <button @class(['active' => $status === $key]) wire:click="$set('status', '{{ $key }}')" aria-pressed="{{ $status === $key ? 'true' : 'false' }}">{{ $label }}<span>{{ $stats[$key] }}</span></button>
                         @endforeach
                     </nav>
+                    <div class="mb-3"><x-jaunt.data.sort-controls :options="$this->sortOptions()" label="events" /></div>
                     <div class="ev-search-row"><label class="ev-search"><x-pilot-events::icon name="search" size="sm" /><input wire:model.live.debounce.300ms="search" placeholder="Search events or places…" aria-label="Search events" /></label><select class="ev-select" wire:model.live="category" aria-label="Category"><option value="">All categories</option>@foreach($categories as $name)<option value="{{ $name }}">{{ $name }}</option>@endforeach</select></div>
                 </div>
                 @if($day || $status === 'featured')<div class="ev-filter-note">{{ $day ? 'Events on '.\Carbon\CarbonImmutable::parse($day)->format('F j') : 'Showing featured events' }}<button wire:click="clearFilters">Clear filter <x-pilot-events::icon name="x" size="xs" /></button></div>@endif

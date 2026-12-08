@@ -5,8 +5,10 @@ namespace Pilot\Events\Livewire;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Pilot\Core\Livewire\Concerns\WithSorting;
 use Pilot\Core\Models\Space;
 use Pilot\Events\Models\Event;
 use Pilot\Events\Models\Feed;
@@ -15,7 +17,18 @@ use Throwable;
 
 class Calendar extends Component
 {
-    use WithPagination;
+    use WithPagination, WithSorting;
+
+    #[Url(as: 'dir', except: 'asc')]
+    public string $sortDir = 'asc';
+
+    #[Url(as: 'sort', except: 'starts_at')]
+    public string $sortBy = 'starts_at';
+
+    public function sortOptions(): array
+    {
+        return ['starts_at' => 'Start date', 'title' => 'Title', 'city' => 'City', 'category' => 'Category', 'status' => 'Status'];
+    }
 
     public ?int $spaceId = null;
 
@@ -214,8 +227,8 @@ class Calendar extends Component
             ->when($this->status === 'featured', fn ($q) => $q->where('featured', true))
             ->when(in_array($this->status, ['published', 'draft', 'hidden']), fn ($q) => $q->where('status', $this->status))
             ->when($this->category !== '', fn ($q) => $q->where('category', $this->category))
-            ->when($this->search !== '', fn ($q) => $q->where(fn ($q) => $q->where('title', 'like', '%'.$this->search.'%')->orWhere('city', 'like', '%'.$this->search.'%')->orWhere('location', 'like', '%'.$this->search.'%')))
-            ->orderBy('starts_at')->orderBy('id');
+            ->when($this->search !== '', fn ($q) => $q->where(fn ($q) => $q->where('title', 'like', '%'.$this->search.'%')->orWhere('city', 'like', '%'.$this->search.'%')->orWhere('location', 'like', '%'.$this->search.'%')));
+        $query = $this->applySorting($query);
 
         $calendarEvents = $this->viewMode === 'month' ? (clone $query)->get()->groupBy(fn ($event) => $event->starts_at->toDateString()) : collect();
         $events = $query->when($this->day !== '', fn ($q) => $q->whereDate('starts_at', $this->day))->paginate(12);
